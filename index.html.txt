@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRAM Casino</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial; 
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white; min-height: 100vh; padding: 20px;
+        }
+        .container { max-width: 400px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .balance-card { 
+            background: rgba(255,255,255,0.1); 
+            padding: 20px; border-radius: 15px; 
+            text-align: center; margin-bottom: 20px;
+        }
+        .balance-amount { 
+            font-size: 2em; color: #00ff88; 
+            margin: 10px 0; font-weight: bold;
+        }
+        .games-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .game-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px; border-radius: 15px;
+            text-align: center; cursor: pointer;
+        }
+        .deposit-section {
+            background: rgba(255,255,255,0.1);
+            padding: 20px; border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        .amount-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
+        .amount-btn, .action-btn {
+            background: rgba(0,255,136,0.2);
+            border: 2px solid #00ff88; color: white;
+            padding: 12px; border-radius: 10px;
+            cursor: pointer; text-align: center;
+        }
+        .action-btn { background: #00ff88; color: black; font-weight: bold; }
+        .demo-btn { background: #ff6b6b; border-color: #ff6b6b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎰 GRAM Casino</h1>
+        </div>
+
+        <div class="balance-card">
+            <div>Ваш баланс</div>
+            <div class="balance-amount" id="balanceAmount">0 GRAM</div>
+            <div>Шанс выигрыша: 50/50</div>
+        </div>
+
+        <div class="games-grid">
+            <div class="game-card" onclick="playGame('slots')">
+                <div style="font-size: 2em;">🎰</div>
+                <div>Слоты</div>
+            </div>
+            <div class="game-card" onclick="playGame('crash')">
+                <div style="font-size: 2em;">🚀</div>
+                <div>Краш</div>
+            </div>
+            <div class="game-card" onclick="playGame('dice')">
+                <div style="font-size: 2em;">🎯</div>
+                <div>Дайс</div>
+            </div>
+            <div class="game-card" onclick="playGame('roulette')">
+                <div style="font-size: 2em;">🎡</div>
+                <div>Рулетка</div>
+            </div>
+        </div>
+
+        <div class="deposit-section">
+            <h3>💳 Пополнение баланса</h3>
+            <div class="amount-buttons">
+                <div class="amount-btn" onclick="selectAmount(100)">100 GRAM</div>
+                <div class="amount-btn" onclick="selectAmount(500)">500 GRAM</div>
+                <div class="amount-btn" onclick="selectAmount(1000)">1000 GRAM</div>
+                <div class="amount-btn" onclick="selectAmount(5000)">5000 GRAM</div>
+            </div>
+            <div class="action-btn" onclick="createInvoice()">Пополнить через CryptoBot</div>
+        </div>
+
+        <div class="action-btn demo-btn" onclick="playDemo()">🎮 Демо-режим</div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        
+        let userBalance = 0;
+        let selectedAmount = 100;
+
+        function selectAmount(amount) {
+            selectedAmount = amount;
+            document.querySelectorAll('.amount-btn').forEach(btn => {
+                btn.style.background = 'rgba(0,255,136,0.2)';
+            });
+            event.target.style.background = 'rgba(0,255,136,0.4)';
+        }
+function createInvoice() {
+            alert(💳 Создан счет на ${selectedAmount} GRAM!\n\nВ реальной версии здесь будет подключение к CryptoBot API.);
+            userBalance += selectedAmount;
+            updateBalanceDisplay();
+        }
+
+        function playGame(gameType) {
+            if (userBalance <= 0) {
+                alert('Пополните баланс!');
+                return;
+            }
+            const bet = 100;
+            if (userBalance >= bet) {
+                userBalance -= bet;
+                const win = Math.random() > 0.5;
+                if (win) {
+                    const winAmount = bet * 2;
+                    userBalance += winAmount;
+                    alert(🎉 ПОБЕДА! +${winAmount} GRAM);
+                } else {
+                    alert('😞 Не повезло');
+                }
+                updateBalanceDisplay();
+            } else {
+                alert('Недостаточно средств!');
+            }
+        }
+
+        function playDemo() {
+            userBalance = 1000;
+            updateBalanceDisplay();
+            alert('Демо-режим! Вам начислено 1000 GRAM');
+        }
+
+        function updateBalanceDisplay() {
+            document.getElementById('balanceAmount').textContent = userBalance + ' GRAM';
+        }
+
+        tg.ready();
+    </script>
+</body>
+</html>
